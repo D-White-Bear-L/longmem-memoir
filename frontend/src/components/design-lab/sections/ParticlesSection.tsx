@@ -7,14 +7,15 @@ export function ParticlesSection({ params }: { params: LabParams }) {
   return (
     <PreviewStage
       params={params}
+      showParticles
+      showSpotlight
       className="min-h-[520px]"
       contentClassName="flex min-h-[440px] flex-col justify-between gap-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Badge variant="secondary">Particles & Lighting</Badge>
-        <span className="text-caption tabular-nums text-[var(--color-muted-foreground)]">
-          {params.particleEnabled ? params.particleCount : 0} particles · ×
-          {params.particleSpeed.toFixed(2)} · {Math.round(params.particleOpacity * 100)}% opacity
+        <span className="text-caption text-[var(--color-muted-foreground)]">
+          仅实验室参考；正式界面只在 AI 输入框内部保留光效
         </span>
       </div>
 

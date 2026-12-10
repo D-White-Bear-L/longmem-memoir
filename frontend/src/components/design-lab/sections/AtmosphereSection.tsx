@@ -22,8 +22,8 @@ const layers = [
     description: "大半径低透明度品牌色，只在高光区域出现。",
   },
   {
-    name: "Grid & spotlight",
-    description: "极淡网格提供空间感；鼠标光斑只做轻微提亮。",
+    name: "Spotlight",
+    description: "鼠标光斑只做轻微提亮，不影响内容与操作。",
   },
   {
     name: "Surface",
@@ -35,7 +35,12 @@ export function AtmosphereSection({ params }: { params: LabParams }) {
   const mode = useThemeMode();
 
   return (
-    <PreviewStage params={params} className="min-h-[520px]" contentClassName="space-y-5">
+    <PreviewStage
+      params={params}
+      showSpotlight
+      className="min-h-[520px]"
+      contentClassName="space-y-5"
+    >
       <div className="flex flex-wrap items-center gap-2">
         <Badge variant="secondary">Theme & Atmosphere</Badge>
         <span className="text-caption text-[var(--color-muted-foreground)]">
@@ -60,7 +65,7 @@ export function AtmosphereSection({ params }: { params: LabParams }) {
             周六 · 河畔咖啡
           </h3>
           <p className="mt-2 text-caption leading-6 text-[var(--color-muted-foreground)]">
-            和小李聊了论文与旅行。玻璃卡片下方有渐变、粒子和网格，文字依然保持清晰。
+            和小李聊了论文与旅行。玻璃卡片下方有渐变与环境光，文字依然保持清晰。
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <Badge>已确认</Badge>

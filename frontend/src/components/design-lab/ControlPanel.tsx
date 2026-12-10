@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { RotateCcw } from "lucide-react";
 import type { GlassTint, GlowPosition, LabParams } from "@/lib/lab";
 import { Button } from "@/components/ui/Button";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Slider } from "@/components/ui/Slider";
 import { Switch } from "@/components/ui/Switch";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
@@ -38,50 +39,6 @@ function SwitchRow({
     <div className="flex items-center justify-between gap-3">
       <span className="text-caption text-[var(--color-muted-foreground)]">{label}</span>
       <Switch checked={checked} onCheckedChange={onCheckedChange} aria-label={label} />
-    </div>
-  );
-}
-
-function Segmented<T extends string>({
-  label,
-  value,
-  options,
-  onChange,
-}: {
-  label: string;
-  value: T;
-  options: { value: T; label: string }[];
-  onChange: (value: T) => void;
-}) {
-  return (
-    <div className="space-y-1.5">
-      <p className="text-caption text-[var(--color-muted-foreground)]">{label}</p>
-      <div
-        role="group"
-        aria-label={label}
-        className="grid gap-0.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-muted)] p-0.5"
-        style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
-      >
-        {options.map((option) => {
-          const active = option.value === value;
-          return (
-            <button
-              key={option.value}
-              type="button"
-              aria-pressed={active}
-              onClick={() => onChange(option.value)}
-              className={cn(
-                "h-7 rounded-[6px] text-label font-medium transition-colors duration-[var(--transition-fast)]",
-                active
-                  ? "bg-[var(--color-raised)] text-[var(--color-foreground)] shadow-xs"
-                  : "text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]",
-              )}
-            >
-              {option.label}
-            </button>
-          );
-        })}
-      </div>
     </div>
   );
 }
@@ -202,7 +159,7 @@ export function ControlPanel({ params, onChange, onReset, className }: ControlPa
             onChange={(value) => onChange("glowBlur", value)}
             disabled={!params.glowEnabled}
           />
-          <Segmented
+          <SegmentedControl
             label="位置"
             value={params.glowPosition}
             options={GLOW_POSITIONS}
@@ -247,7 +204,7 @@ export function ControlPanel({ params, onChange, onReset, className }: ControlPa
             unit="%"
             onChange={(value) => onChange("glassShadow", value)}
           />
-          <Segmented
+          <SegmentedControl
             label="玻璃色调"
             value={params.glassTint}
             options={GLASS_TINTS}

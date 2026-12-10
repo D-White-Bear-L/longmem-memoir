@@ -58,19 +58,6 @@
     );
 }
 
-.lab-stage-grid {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.65;
-  background-image:
-    linear-gradient(to right, var(--color-grid-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--color-grid-line) 1px, transparent 1px);
-  background-size: 40px 40px;
-  -webkit-mask-image: radial-gradient(110% 95% at 50% 0%, #000 10%, transparent 78%);
-  mask-image: radial-gradient(110% 95% at 50% 0%, #000 10%, transparent 78%);
-}
-
 /* ------------------------------------------------------------
    Ambient Glow
    ------------------------------------------------------------ */
@@ -429,19 +416,6 @@
     );
 }
 
-.lab-mock-grid {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.55;
-  background-image:
-    linear-gradient(to right, var(--color-grid-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--color-grid-line) 1px, transparent 1px);
-  background-size: 32px 32px;
-  -webkit-mask-image: radial-gradient(120% 90% at 50% 0%, #000 6%, transparent 76%);
-  mask-image: radial-gradient(120% 90% at 50% 0%, #000 6%, transparent 76%);
-}
-
 .lab-mock-orb {
   position: absolute;
   border-radius: 9999px;
@@ -483,36 +457,13 @@
   opacity: 0.56;
 }
 
-/* 小界面里的玻璃：需要透出后面的环境光，同时保证文字对比度 */
+/* 小界面里的侧边栏：普通表面，不做玻璃；玻璃与液态光只留给 AI 输入框 */
 .lab-mock-sidebar {
-  background: color-mix(in srgb, var(--color-card) 56%, transparent);
-  -webkit-backdrop-filter: blur(16px) saturate(150%);
-  backdrop-filter: blur(16px) saturate(150%);
+  background: color-mix(in srgb, var(--color-card) 78%, transparent);
 }
 
 .lab-mock[data-theme="dark"] .lab-mock-sidebar {
-  background: color-mix(in srgb, var(--color-card) 66%, transparent);
-}
-
-.lab-mock-upload {
-  border-radius: calc(var(--radius-xl) - 1px);
-  background: color-mix(in srgb, var(--color-card) 46%, transparent);
-  -webkit-backdrop-filter: blur(14px) saturate(150%);
-  backdrop-filter: blur(14px) saturate(150%);
-}
-
-.lab-mock[data-theme="dark"] .lab-mock-upload {
-  background: color-mix(in srgb, var(--color-card) 62%, transparent);
-}
-
-/* Dark 下提高玻璃填充与边框可见度，避免“灰雾”式失层级 */
-.lab-mock[data-theme="dark"] .glass-panel {
-  background-image: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--color-card) 74%, transparent),
-    color-mix(in srgb, var(--color-card) 54%, transparent)
-  );
-  border-color: color-mix(in srgb, var(--color-foreground) 15%, transparent);
+  background: color-mix(in srgb, var(--color-card) 84%, transparent);
 }
 
 /* 小界面里的实心卡片：略微透底，但不做模糊，保持层级清晰 */

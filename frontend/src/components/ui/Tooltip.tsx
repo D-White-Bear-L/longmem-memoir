@@ -40,6 +40,12 @@ export interface TooltipProps {
   align?: ComponentPropsWithoutRef<typeof TooltipPrimitive.Content>["align"];
   delayDuration?: number;
   className?: string;
+  /**
+   * 禁用但不卸载：保持 Tooltip 包裹层常驻。
+   * 形如 `cond ? <Tooltip>{x}</Tooltip> : x` 的写法会让子元素在切换时被销毁重建，
+   * 而重建的 DOM 没有「上一帧的样式」，所有 transition 都不会触发（折叠侧边栏踩过）。
+   */
+  disabled?: boolean;
 }
 
 export function Tooltip({
@@ -49,15 +55,18 @@ export function Tooltip({
   align = "center",
   delayDuration = 200,
   className,
+  disabled = false,
 }: TooltipProps) {
-  if (!content) return <>{children}</>;
+  if (!content && !disabled) return <>{children}</>;
   return (
     <TooltipProvider delayDuration={delayDuration}>
-      <TooltipRoot>
+      <TooltipRoot open={disabled ? false : undefined}>
         <TooltipTrigger asChild>{children}</TooltipTrigger>
-        <TooltipContent side={side} align={align} className={className}>
-          {content}
-        </TooltipContent>
+        {content ? (
+          <TooltipContent side={side} align={align} className={className}>
+            {content}
+          </TooltipContent>
+        ) : null}
       </TooltipRoot>
     </TooltipProvider>
   );

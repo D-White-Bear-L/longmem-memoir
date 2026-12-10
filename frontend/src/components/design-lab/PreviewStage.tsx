@@ -16,15 +16,16 @@ export interface PreviewStageProps {
 
 /**
  * DesignLab 的统一预览舞台：
- * 基础渐变 → 网格 → 环境光 → 粒子 → 内容 / 鼠标光斑。
+ * 基础渐变 → 环境光 →（可选）粒子 → 内容 /（可选）鼠标光斑。
+ * 默认保持克制：只有明确需要展示粒子的实验区才开启。
  */
 export function PreviewStage({
   params,
   children,
   className,
   contentClassName,
-  showParticles = true,
-  showSpotlight = true,
+  showParticles = false,
+  showSpotlight = false,
 }: PreviewStageProps) {
   const motionOn = params.motionEnabled && !params.reducedMotionPreview;
 
@@ -38,7 +39,6 @@ export function PreviewStage({
       )}
     >
       <div className="lab-stage-base" aria-hidden />
-      <div className="lab-stage-grid" aria-hidden />
 
       <AmbientGlow
         enabled={params.glowEnabled}

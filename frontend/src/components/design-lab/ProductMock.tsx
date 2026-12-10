@@ -1,14 +1,11 @@
+import { useState } from "react";
 import {
   Brain,
   Camera,
-  Clock3,
-  Film,
   MapPin,
   Mic,
   Plus,
   ScanEye,
-  Search,
-  Send,
   Sparkles,
   UploadCloud,
   User,
@@ -16,9 +13,7 @@ import {
 import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { GlassPanel } from "@/components/effects/GlassPanel";
-import { GradientBorder } from "@/components/effects/GradientBorder";
-import { ParticleBackground } from "@/components/effects/ParticleBackground";
+import { LiquidComposer } from "@/components/effects/LiquidComposer";
 import type { LabParams } from "@/lib/lab";
 import { cn } from "@/lib/utils";
 
@@ -61,33 +56,20 @@ const mockTimeline = [
 ];
 
 export function ProductMock({ theme, params }: { theme: MockTheme; params: LabParams }) {
-  const motionOn = params.motionEnabled && !params.reducedMotionPreview;
+  const [query, setQuery] = useState("");
 
   return (
     <div
       data-theme={theme}
       className="lab-mock relative overflow-hidden rounded-xl border border-[var(--color-border)] text-[var(--color-foreground)] shadow-sm"
     >
-      {/* 环境氛围：多层渐变 + 网格 + 两组环境光 */}
+      {/* 克制的环境氛围：只保留低饱和渐变与两组柔和光晕 */}
       <div className="lab-mock-bg" aria-hidden />
-      <div className="lab-mock-grid" aria-hidden />
       <div className="lab-mock-orb lab-mock-orb-a" aria-hidden />
       <div className="lab-mock-orb lab-mock-orb-b" aria-hidden />
 
-      {/* 背景粒子：数量随参数变化，移动端自动减少 */}
-      <ParticleBackground
-        key={theme}
-        enabled={params.particleEnabled}
-        count={Math.min(30, Math.max(8, Math.round(params.particleCount * 0.5)))}
-        speed={params.particleSpeed}
-        size={params.particleSize}
-        opacity={params.particleOpacity * 0.8}
-        paused={!motionOn}
-        className="z-[1]"
-      />
-
       {/* 窗口栏 */}
-      <div className="relative z-[2] flex items-center gap-1.5 border-b border-[var(--color-border)] bg-[color-mix(in_srgb,var(--color-card)_56%,transparent)] px-3 py-2 backdrop-blur-md">
+      <div className="relative z-[2] flex items-center gap-1.5 border-b border-[var(--color-border)] bg-[color-mix(in_srgb,var(--color-card)_70%,transparent)] px-3 py-2">
         <span className="h-2 w-2 rounded-full bg-[var(--color-destructive)]/70" aria-hidden />
         <span className="h-2 w-2 rounded-full bg-[var(--color-warning)]/70" aria-hidden />
         <span className="h-2 w-2 rounded-full bg-[var(--color-success)]/70" aria-hidden />
@@ -100,7 +82,7 @@ export function ProductMock({ theme, params }: { theme: MockTheme; params: LabPa
       </div>
 
       <div className="relative z-[2] flex min-h-[430px]">
-        {/* 玻璃侧边栏（背景环境光透过模糊可见） */}
+        {/* 极简侧边栏：普通表面，不做玻璃 */}
         <aside className="lab-mock-sidebar flex w-[52px] shrink-0 flex-col border-r border-[var(--color-border)] p-2 sm:w-[128px] sm:p-3">
           <div className="flex items-center gap-2 px-1">
             <span className="brand-gradient flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-[var(--color-brand-foreground)]">
@@ -131,7 +113,7 @@ export function ProductMock({ theme, params }: { theme: MockTheme; params: LabPa
           </div>
 
           <div className="mt-auto hidden px-1 sm:block">
-            <div className="rounded-md border border-[var(--color-border)] bg-[color-mix(in_srgb,var(--color-card)_38%,transparent)] p-1.5">
+            <div className="rounded-md border border-[var(--color-border)] bg-[var(--color-muted)]/60 p-1.5">
               <p className="text-label text-[var(--color-muted-foreground)]">索引状态</p>
               <p className="mt-0.5 flex items-center gap-1 text-label">
                 <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-success)]" aria-hidden />
@@ -164,19 +146,18 @@ export function ProductMock({ theme, params }: { theme: MockTheme; params: LabPa
             </div>
           </div>
 
-          {/* 检索输入 */}
-          <div className="mt-3 flex items-center gap-2 rounded-lg border border-[var(--color-input)] bg-[color-mix(in_srgb,var(--color-card)_64%,transparent)] px-2.5 py-2 text-label backdrop-blur-md">
-            <Search size={13} className="shrink-0 text-[var(--color-muted-foreground)]" />
-            <span className="truncate text-[var(--color-foreground)]">
-              上周我在哪里见过小李？
-            </span>
-            <Badge variant="outline" className="ml-auto hidden shrink-0 sm:inline-flex">
-              <Mic size={10} />
-              语音
-            </Badge>
-          </div>
+          {/* 唯一的视觉主角：液态光粒子输入框 */}
+          <LiquidComposer
+            key={theme}
+            compact
+            value={query}
+            onChange={setQuery}
+            placeholder="问问 Memoir 关于你的记忆…"
+            paused={!params.motionEnabled || params.reducedMotionPreview}
+            className="mt-2.5"
+          />
 
-          {/* 统计卡片：实心表面，不做玻璃，保持层级 */}
+          {/* 统计卡片：普通表面 */}
           <div className="mt-2.5 grid grid-cols-3 gap-2">
             {mockStats.map((stat) => (
               <div
@@ -192,30 +173,23 @@ export function ProductMock({ theme, params }: { theme: MockTheme; params: LabPa
             ))}
           </div>
 
-          {/* 视频上传区域：渐变描边 + 玻璃内层，背后能看到粒子与光 */}
-          <GradientBorder className="mt-2.5" innerClassName="lab-mock-upload">
-            <div className="flex flex-wrap items-center gap-2.5 p-2.5 sm:p-3">
-              <span className="brand-gradient flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--color-brand-foreground)]">
-                <UploadCloud size={15} strokeWidth={1.9} />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="text-caption font-medium">拖入视频，开始生成记忆</p>
-                <p className="mt-0.5 truncate text-label text-[var(--color-muted-foreground)]">
-                  MOV / MP4 · 支持批量 · 仅在本机处理
-                </p>
-              </div>
-              <div className="flex shrink-0 items-center gap-1.5">
-                <Badge variant="outline" className="hidden sm:inline-flex">
-                  进行中 2
-                </Badge>
-                <Button size="sm" variant="outline">
-                  选择文件
-                </Button>
-              </div>
+          {/* 视频上传区域：虚线描边的普通表面 */}
+          <div className="mt-2.5 flex flex-wrap items-center gap-2.5 rounded-lg border border-dashed border-[var(--color-input)] bg-[color-mix(in_srgb,var(--color-card)_46%,transparent)] p-2.5 sm:p-3">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--color-muted)] text-[var(--color-brand)]">
+              <UploadCloud size={15} strokeWidth={1.9} />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-caption font-medium">拖入视频，开始生成记忆</p>
+              <p className="mt-0.5 truncate text-label text-[var(--color-muted-foreground)]">
+                MOV / MP4 · 支持批量 · 仅在本机处理
+              </p>
             </div>
-          </GradientBorder>
+            <Button size="sm" variant="outline">
+              选择文件
+            </Button>
+          </div>
 
-          {/* 时间线（实心）+ AI 对话（玻璃） */}
+          {/* 时间线 + 最近一次回忆 */}
           <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
             <div className="lab-mock-surface rounded-lg border border-[var(--color-border)] p-2.5 sm:p-3">
               <div className="flex items-center justify-between gap-2">
@@ -251,53 +225,24 @@ export function ProductMock({ theme, params }: { theme: MockTheme; params: LabPa
               </ul>
             </div>
 
-            <GlassPanel
-              variant="frosted"
-              opacity={params.glassOpacity}
-              blur={params.glassBlur}
-              borderOpacity={params.glassBorderOpacity}
-              shadow={params.glassShadow}
-              tint={params.glassTint}
-              className="flex flex-col p-2.5 sm:p-3"
-            >
+            <div className="lab-mock-surface rounded-lg border border-[var(--color-border)] p-2.5 sm:p-3">
               <div className="flex items-center gap-1.5">
                 <Sparkles size={12} className="text-[var(--color-brand)]" />
-                <p className="text-caption font-medium">AI 记忆助手</p>
+                <p className="text-caption font-medium">AI 回忆</p>
                 <Badge variant="outline" className="ml-auto">
-                  Glass
+                  本地生成
                 </Badge>
               </div>
-
-              <div className="mt-2 space-y-1.5">
-                <p className="ml-auto w-fit max-w-[92%] rounded-lg rounded-br-sm bg-[var(--color-secondary)] px-2 py-1.5 text-label text-[var(--color-secondary-foreground)]">
-                  上周我见过谁？
-                </p>
-                <p className="w-fit max-w-[96%] rounded-lg rounded-bl-sm border border-[var(--color-border)] bg-[color-mix(in_srgb,var(--color-card)_82%,transparent)] px-2 py-1.5 text-label leading-5">
-                  上周六 18:20，你在河畔咖啡见过小李。
-                </p>
-              </div>
-
+              <p className="mt-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] px-2 py-1.5 text-label leading-5">
+                上周六 18:20，你在河畔咖啡见过小李，聊了论文和暑期旅行。
+              </p>
               <div className="mt-2 flex items-center gap-1 text-label text-[var(--color-muted-foreground)]">
                 <MapPin size={10} className="shrink-0" />
-                <span className="truncate">来源：12/05 18:20 · 河畔咖啡</span>
+                <span className="truncate">来源 · 12/05 18:20 河畔咖啡</span>
               </div>
-
-              <div className="mt-auto flex items-center gap-1.5 rounded-md border border-[var(--color-input)] bg-[color-mix(in_srgb,var(--color-card)_76%,transparent)] px-2 py-1.5 text-label text-[var(--color-muted-foreground)]">
-                <Mic size={11} />
-                继续追问…
-                <Send size={11} className="ml-auto text-[var(--color-brand)]" />
-              </div>
-            </GlassPanel>
+            </div>
           </div>
         </div>
-      </div>
-
-      {/* 视频文件的浮层提示：让上传区与画面有层次关系 */}
-      <div className="pointer-events-none absolute bottom-3 right-3 z-[3] hidden items-center gap-1.5 rounded-full border border-[var(--color-border)] bg-[color-mix(in_srgb,var(--color-card)_78%,transparent)] px-2 py-1 text-label shadow-sm backdrop-blur-md sm:flex">
-        <Film size={11} className="text-[var(--color-brand)]" />
-        IMG_0432.MOV 已分析
-        <Clock3 size={10} className="text-[var(--color-muted-foreground)]" />
-        12:48
       </div>
     </div>
   );

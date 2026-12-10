@@ -3,6 +3,7 @@ import {
   CircleDot,
   Layers,
   LayoutGrid,
+  MessageSquareText,
   Monitor,
   Play,
   RotateCcw,
@@ -12,6 +13,7 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { ControlPanel } from "@/components/design-lab/ControlPanel";
+import { ComposerSection } from "@/components/design-lab/sections/ComposerSection";
 import { AtmosphereSection } from "@/components/design-lab/sections/AtmosphereSection";
 import { GlassSection } from "@/components/design-lab/sections/GlassSection";
 import { ParticlesSection } from "@/components/design-lab/sections/ParticlesSection";
@@ -23,45 +25,52 @@ import { cn } from "@/lib/utils";
 
 const sections = [
   {
-    id: "atmosphere",
+    id: "composer",
     index: "01",
+    label: "AI Composer",
+    description: "液态光粒子输入框，以及 Idle / Focus / Thinking / Generating 四态。",
+    icon: MessageSquareText,
+  },
+  {
+    id: "atmosphere",
+    index: "02",
     label: "Theme & Atmosphere",
     description: "主题、背景层次、环境光与卡片表面的关系。",
     icon: Sparkles,
   },
   {
     id: "glass",
-    index: "02",
+    index: "03",
     label: "Glass Materials",
     description: "五种玻璃材质，以及透明度、模糊、边框、阴影与色调。",
     icon: Layers,
   },
   {
     id: "particles",
-    index: "03",
+    index: "04",
     label: "Particles & Lighting",
-    description: "Canvas 粒子、环境光、鼠标光斑与渐变光效。",
+    description: "Canvas 粒子、环境光、鼠标光斑与渐变光效（实验室参考）。",
     icon: CircleDot,
   },
   {
     id: "cards",
-    index: "04",
+    index: "05",
     label: "Cards & Surfaces",
     description: "六种卡片表面，使用真实内容检查层级与视觉关系。",
     icon: LayoutGrid,
   },
   {
     id: "motion",
-    index: "05",
+    index: "06",
     label: "Motion & Interaction",
     description: "Hover、Dialog、Tabs、Loading、Skeleton 与渐变动效。",
     icon: Play,
   },
   {
     id: "product",
-    index: "06",
+    index: "07",
     label: "Real Product Preview",
-    description: "把效果组合成完整的 Memoir 界面，并检查双主题。",
+    description: "把克制的界面与 AI 输入框组合成完整的 Memoir 界面。",
     icon: Monitor,
   },
 ] as const;
@@ -70,6 +79,8 @@ type SectionId = (typeof sections)[number]["id"];
 
 function renderSection(id: SectionId, params: LabParams) {
   switch (id) {
+    case "composer":
+      return <ComposerSection params={params} />;
     case "atmosphere":
       return <AtmosphereSection params={params} />;
     case "glass":
@@ -88,7 +99,7 @@ function renderSection(id: SectionId, params: LabParams) {
 }
 
 export default function DesignLabPage() {
-  const [active, setActive] = useState<SectionId>("atmosphere");
+  const [active, setActive] = useState<SectionId>("composer");
   const [params, setParams] = useState<LabParams>({ ...DEFAULT_LAB_PARAMS });
 
   function updateParam<K extends keyof LabParams>(key: K, value: LabParams[K]) {
@@ -105,7 +116,7 @@ export default function DesignLabPage() {
     <div className="space-y-6">
       <PageHeader
         title="DesignLab"
-        description="Memoir 视觉实验室：主题、玻璃、粒子、卡片、动效与真实产品组合预览。"
+        description="Memoir 视觉实验室：以 AI 输入框的液态光效为核心，其他界面保持克制与极简。"
         actions={
           <>
             <Badge variant="secondary">Visual Playground</Badge>
@@ -167,7 +178,7 @@ export default function DesignLabPage() {
               </p>
             </div>
             <span className="text-label tabular-nums text-[var(--color-muted-foreground)]">
-              {activeSection.index} / 06
+              {activeSection.index} / 07
             </span>
           </div>
 

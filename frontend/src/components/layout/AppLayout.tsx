@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { Menu } from "lucide-react";
+import { Menu, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { Outlet, useLocation } from "react-router";
 import { Button } from "@/components/ui/Button";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Toaster } from "@/components/ui/Toast";
 import { APP_NAME } from "@/config";
+import { cn } from "@/lib/utils";
 
 const SIDEBAR_KEY = "memoir.sidebar";
 
@@ -52,16 +53,38 @@ export function AppLayout() {
     }
   }, [collapsed]);
 
+  // ⌘B / Ctrl+B 折叠展开（输入框内不拦截）
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key.toLowerCase() !== "b" || !(event.metaKey || event.ctrlKey)) return;
+      const target = event.target as HTMLElement | null;
+      const tag = target?.tagName.toLowerCase();
+      if (tag === "input" || tag === "textarea" || target?.isContentEditable) return;
+      event.preventDefault();
+      setCollapsed((value) => !value);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
   return (
     <div className="flex h-dvh bg-[var(--color-background)] text-[var(--color-foreground)]">
-      {/* 移动端点击空白处关闭抽屉（不压暗页面；层级低于侧边栏，避免挡住导航） */}
-      {mobileOpen && (
-        <div
-          className="fixed inset-0 z-[var(--z-sticky)] lg:hidden"
-          onClick={() => setMobileOpen(false)}
-          aria-hidden
-        />
-      )}
+      {/* 移动端抽屉遮罩：高斯模糊 + 压暗主内容（模糊沿用 Dialog 的 backdrop-blur-[2px]，
+          压暗用专门的 --color-scrim：比 Dialog 的 --color-overlay 轻一点，
+          深色主题下 0.62 的压暗会把模糊一起埋成纯黑）。
+          层级要点：侧边栏是 --z-fixed(1030)，遮罩用 --z-overlay(1025) 夹在中间，
+          抽屉才能清晰地浮在遮罩之上；用 --z-backdrop(1040) 会把抽屉一起糊掉。
+          常驻渲染 + opacity 过渡（220ms，与抽屉平移同节奏），关闭时 pointer-events 断开，
+          这样展开/收起都有渐变，不会「啪」地闪一下。 */}
+      <div
+        className={cn(
+          "fixed inset-0 z-[var(--z-overlay)] bg-[var(--color-scrim)] backdrop-blur-[2px] lg:hidden",
+          "transition-opacity duration-[220ms] ease-[var(--ease-standard)]",
+          mobileOpen ? "opacity-100" : "pointer-events-none opacity-0",
+        )}
+        onClick={() => setMobileOpen(false)}
+        aria-hidden
+      />
 
       <Sidebar
         mobileOpen={mobileOpen}
@@ -85,12 +108,36 @@ export function AppLayout() {
           <span className="text-sm font-semibold">{APP_NAME}</span>
         </div>
 
-        <div className="relative flex-1 overflow-y-auto">
+        {/* 抽屉打开时锁住背后滚动：遮罩只挡指针，滚轮仍会传到这个滚动容器 */}
+        <div
+          className={cn(
+            "relative flex-1",
+            mobileOpen ? "overflow-y-hidden lg:overflow-y-auto" : "overflow-y-auto",
+          )}
+        >
           {/* 顶部环境光 */}
           <div
             className="ambient-glow pointer-events-none absolute inset-x-0 top-0 h-72"
             aria-hidden
           />
+
+          {/* 桌面端侧边栏开关：吸顶悬浮在内容区左上角，两种状态都在，不占侧边栏宽度 */}
+          <div className="sticky top-0 z-[var(--z-sticky)] hidden h-0 lg:block">
+            <div className="absolute left-2 top-3">
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                onClick={() => setCollapsed((value) => !value)}
+                aria-label={collapsed ? "展开侧边栏" : "折叠侧边栏"}
+                aria-expanded={!collapsed}
+                title={collapsed ? "展开侧边栏（Ctrl+B）" : "折叠侧边栏（Ctrl+B）"}
+                className="text-[var(--color-muted-foreground)] transition-colors duration-200 ease-linear hover:text-[var(--color-foreground)] active:scale-100"
+              >
+                {collapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
+              </Button>
+            </div>
+          </div>
+
           <div className="relative mx-auto w-full max-w-6xl px-5 py-8 sm:px-8 lg:px-10 lg:py-12">
             <Outlet />
           </div>
