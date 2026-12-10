@@ -10,4 +10,4 @@
 
 已补充：
 
-- [AI Composer 动效规格](../README.md#ai-composer液态光粒子输入框)：四态参数表、深浅主题截图、调参注意事项。
+- [AI Composer 输入框](../README.md#ai-composer-输入框)：四态说明、深浅主题截图、参数与样式入口。
