@@ -23,32 +23,46 @@ interface MotionConfig {
   alpha: number;
   orbit: number;
   size: number;
+  /** 核心粒子组自转强度：`thinking` 调到「使劲想」的观感，其它状态回到 1 */
+  spin: number;
 }
 
 const MOTION: Record<ComposerState, MotionConfig> = {
   // Idle 保持有存在感；Focus 在速度 / 亮度 / 尺寸上再明显提一档
-  idle: { speed: 0.78, alpha: 0.58, orbit: 0, size: 1.04 },
-  focus: { speed: 1.2, alpha: 0.74, orbit: 0, size: 1.12 },
+  idle: { speed: 0.78, alpha: 0.58, orbit: 0, size: 1.04, spin: 1 },
+  focus: { speed: 1.2, alpha: 0.74, orbit: 0, size: 1.12, spin: 1 },
   // Thinking 还没出文字，粒子可以更活跃；Generating 收敛一些，让用户把注意力放回正文
-  thinking: { speed: 1.35, alpha: 0.8, orbit: 1, size: 1.14 },
-  generating: { speed: 0.95, alpha: 0.6, orbit: 0.5, size: 1.05 },
+  thinking: { speed: 1.42, alpha: 0.82, orbit: 1, size: 1.15, spin: 3.0 },
+  generating: { speed: 0.95, alpha: 0.6, orbit: 0.5, size: 1.05, spin: 1 },
 };
 
 /** 参与核心聚集旋转的粒子比例；其余粒子保持全域流动，避免输入框出现空白区域 */
 const CORE_RATIO = 0.38;
 /** 生成结束后核心粒子向外散开的主动力时长（ms） */
 const BURST_MS = 440;
+/**
+ * 粒子光尾强度（0 = 不画，1 = 最亮）。
+ * 拖尾是「AI 正在工作」的信号，只在思考 / 生成两档出现：
+ * 思考态是视觉主角，光尾最完整；生成态正文优先，光尾收成细流。
+ */
+const TRAIL_LEVEL: Record<ComposerState, number> = {
+  idle: 0,
+  focus: 0,
+  thinking: 1,
+  generating: 0.5,
+};
+
 /** 边缘流光 / 内部光晕的播放速度倍率：只改速度，不重置动画进度 */
 const RING_RATE: Record<ComposerState, number> = {
   idle: 1,
   focus: 1.375,
-  thinking: 3.05,
+  thinking: 3.6,
   generating: 1.7,
 };
 const GLOW_RATE: Record<ComposerState, number> = {
   idle: 1,
   focus: 1.4,
-  thinking: 2.8,
+  thinking: 3.2,
   generating: 1.65,
 };
 
@@ -111,7 +125,10 @@ export function LiquidComposer({
     speed: MOTION[effectiveState].speed,
     alpha: MOTION[effectiveState].alpha,
     size: MOTION[effectiveState].size,
+    spin: MOTION[effectiveState].spin,
   });
+  // 光尾强度的平滑值：状态切换时拖尾渐入渐出，避免一帧内凭空出现 / 消失
+  const trailRef = useRef(TRAIL_LEVEL[effectiveState]);
 
   // 尺寸变化：设置 DPR、重建粒子
   useEffect(() => {
@@ -239,6 +256,8 @@ export function LiquidComposer({
     const themeAlpha = isDark ? 1 : 0.94;
     const themeRadius = isDark ? 1 : 1.14;
     const glowScale = isDark ? 0.14 : 0.22;
+    // Light 是 source-over，没有 additive 叠加，光尾要更实一些才看得出来；深色下 additive 本身就会提亮
+    const trailScale = isDark ? 1 : 1.3;
 
     ctx.globalCompositeOperation = isDark ? "lighter" : "source-over";
 
@@ -253,6 +272,8 @@ export function LiquidComposer({
       ctx.clearRect(0, 0, w, h);
 
       const cfg = MOTION[stateRef.current];
+      // Generating 的「整体上流」是文字倾泻的隐喻，只有生成态需要；
+      // 拖尾（光尾）则是速度的自然结果，Thinking / Generating 都要有，由 trailLevel 决定强弱
       const isStream = stateRef.current === "generating";
       const t = now / 1000;
       const dt = advance ? Math.min(2.2, Math.max(0.25, (now - last) / 16.67)) : 0;
@@ -265,7 +286,14 @@ export function LiquidComposer({
         viz.speed += (cfg.speed - viz.speed) * ease;
         viz.alpha += (cfg.alpha - viz.alpha) * ease;
         viz.size += (cfg.size - viz.size) * ease;
+        viz.spin += (cfg.spin - viz.spin) * ease;
+        // 拖尾收敛比亮度略慢一点：进入思考态时“慢慢拖出来”，退出时可以更快收掉
+        const trailEase = 1 - Math.pow(0.91, dt);
+        trailRef.current += (TRAIL_LEVEL[stateRef.current] - trailRef.current) * trailEase;
       }
+      const trailLevel = trailRef.current;
+      // compact 框只有一半高度，自转按比例收一档，否则转速在 100px 里会显得「乱」而不是「用力」
+      const spin = viz.spin * (compact ? 0.78 : 1);
 
       const particles = particlesRef.current;
 
@@ -310,20 +338,30 @@ export function LiquidComposer({
             const dist = Math.hypot(dx, dy) || 1;
 
             if (p.core) {
+              // spin = 1 为基准转速；Thinking 拉到 3.0：切向力、径向拉力、轨道脉动一起加强，
+              // 同时把轨道半径收紧一点，观感从「慢慢飘」变成「很使劲地在转」
+              const spinGain = spin - 1;
+              const targetR = (Math.min(w, h) * (0.16 + p.depth * 0.22)) / (1 + 0.16 * spinGain);
               const orbitR =
-                Math.min(w, h) * (0.16 + p.depth * 0.22) + Math.sin(t * 0.8 + p.phase) * 9;
-              const pull = ((orbitR - dist) / Math.max(60, orbitR)) * 0.34;
-              p.vx += (dx / dist) * pull - (dy / dist) * 0.075 * p.depth;
-              p.vy += (dy / dist) * pull + (dx / dist) * 0.075 * p.depth;
+                targetR + Math.sin(t * 0.8 * (0.6 + 0.4 * spin) + p.phase) * 9;
+              // 轨道外的粒子拉力更强（软弹簧）：切向提速后半径会外扩，没有这一项核心团就被甩散了
+              const stiffness =
+                0.34 * (1 + 0.55 * spinGain) * (dist > orbitR ? 1.7 : 1);
+              const pull = ((orbitR - dist) / Math.max(60, orbitR)) * stiffness;
+              // 近似角动量守恒：越靠外的粒子切向速度越低，转速集中在核心团内部
+              const tangential =
+                0.075 * p.depth * spin * Math.min(1, orbitR / Math.max(1, dist));
+              p.vx += (dx / dist) * pull - (dy / dist) * tangential;
+              p.vy += (dy / dist) * pull + (dx / dist) * tangential;
             } else if (dist < swirlReach) {
               const weight = 1 - dist / swirlReach;
-              const swirl = 0.05 * cfg.orbit * weight;
+              const swirl = 0.05 * cfg.orbit * weight * (0.6 + 0.4 * spin);
               p.vx += (-dy / dist) * swirl + (dx / dist) * swirl * 0.3;
               p.vy += (dx / dist) * swirl + (dy / dist) * swirl * 0.3;
             }
           }
 
-          // Generating：整体向上流动，带轻微横向摆动，形成拖尾
+          // Generating：整体向上流动，带轻微横向摆动（文字倾泻的方向感；光尾见下方绘制段）
           if (isStream) {
             p.vy -= 0.028 + p.depth * 0.018;
             p.vx += Math.sin(t * 1.1 + p.phase) * 0.014;
@@ -355,32 +393,44 @@ export function LiquidComposer({
 
         const twinkle = 0.68 + 0.32 * Math.sin(t * 1.15 + p.phase);
         const alpha = Math.min(1, viz.alpha * themeAlpha * (0.35 + p.depth * 0.65) * twinkle);
-        // 核心粒子团带轻微的大小起伏，让聚集更有机
-        const corePulse = p.core && hasOrbit ? 1 + Math.sin(t * 2.1 + p.phase * 1.4) * 0.15 : 1;
+        // 核心粒子团带轻微的大小起伏，让聚集更有机；thinking 时脉动更快更明显（心跳感）
+        const corePulse =
+          p.core && hasOrbit
+            ? 1 +
+              Math.sin(t * 2.1 * (0.6 + 0.4 * spin) + p.phase * 1.4) *
+                (0.15 + 0.06 * (spin - 1))
+            : 1;
         const radius = Math.max(
           0.25,
           p.r * viz.size * (compact ? 0.85 : 1) * corePulse * themeRadius,
         );
         ctx.fillStyle = p.tint === 0 ? colorA : p.tint === 1 ? colorB : highlight;
 
-        // 生成态拖尾：尾部收尖的水滴形，长度随速度起伏并带轻微弯曲，避免变成一条死板的直线
-        if (isStream && advance) {
-          const speed = Math.hypot(p.vx, p.vy);
-          if (speed > 0.05) {
-            const dirX = p.vx / speed;
-            const dirY = p.vy / speed;
+        // 光尾：短尾水滴形，是「快速移动的粒子」而不是一条会摆动的鱼尾。
+        // 长度上限必须压住——速度再快也只给一小截尾迹，否则快速旋转时整条尾巴跟着摆，看着像在游泳。
+        if (trailLevel > 0.02 && advance) {
+          const speedRaw = Math.hypot(p.vx, p.vy);
+          const speed = speedRaw * viz.speed;
+          if (speedRaw > 0.0001 && speed > 0.04) {
+            const dirX = p.vx / speedRaw;
+            const dirY = p.vy / speedRaw;
             const normX = -dirY;
             const normY = dirX;
-            const flowLen = 7 + Math.min(13, speed * 7) + p.depth * 6;
-            const len = flowLen * (0.85 + 0.15 * Math.sin(t * 2.3 + p.phase * 2));
-            const bend = Math.sin(t * 1.6 + p.phase) * Math.min(3.2, len * 0.16);
+            const flowLen =
+              (3 + Math.min(3 + 3 * trailLevel, speed * 2.6) + p.depth * 2.5) *
+              (0.8 + 0.3 * trailLevel) *
+              // compact（问答卡片里的小输入框）高度只有一半，光尾按比例收短，避免糊成一片
+              (compact ? 0.8 : 1);
+            const len = flowLen * (0.9 + 0.1 * Math.sin(t * 2.3 + p.phase * 2));
+            // 弯曲度收小：长尾 + 大弯 = 鱼摆尾，短尾只需一点点弧度
+            const bend = Math.sin(t * 1.6 + p.phase) * Math.min(1.6, len * 0.12);
             const tailX = p.x - dirX * len;
             const tailY = p.y - dirY * len;
             const midX = (tailX + p.x) * 0.5 + normX * bend;
             const midY = (tailY + p.y) * 0.5 + normY * bend;
             const headW = Math.max(0.6, radius * 1.3);
 
-            ctx.globalAlpha = alpha * 0.4;
+            ctx.globalAlpha = Math.min(1, alpha * (0.06 + 0.54 * trailLevel) * trailScale);
             ctx.beginPath();
             ctx.moveTo(tailX, tailY);
             ctx.quadraticCurveTo(

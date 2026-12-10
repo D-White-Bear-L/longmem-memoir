@@ -15,6 +15,10 @@
   .liquid-composer {
     --lc-radius: 24px;
     --lc-halo: 30%;
+    /* 边缘流光描边宽度：状态越"用力"越粗，由 data-state 覆写 */
+    --lc-border-w: 1px;
+    /* 整圈底光：让描边不是只在光段处闪一下，而是整圈都有存在感（状态越强越亮） */
+    --lc-ring-base: transparent;
     position: relative;
     isolation: isolate;
     overflow: hidden;
@@ -42,35 +46,44 @@
 
   .liquid-composer[data-state="focus"] {
     --lc-halo: 46%;
-    border-color: color-mix(in srgb, var(--color-brand) 26%, transparent);
+    --lc-ring-base: color-mix(in srgb, var(--color-brand) 14%, transparent);
+    border-color: color-mix(in srgb, var(--color-brand) 24%, transparent);
   }
 
+  /* 光晕 / 边框强度梯度：idle < generating ≤ focus < thinking（思考态是视觉主角） */
   .liquid-composer[data-state="thinking"] {
-    --lc-halo: 40%;
+    --lc-halo: 66%;
+    --lc-border-w: 2px;
+    --lc-ring-base: color-mix(in srgb, var(--color-brand) 30%, transparent);
+    border-color: color-mix(in srgb, var(--color-brand) 32%, transparent);
   }
 
   .liquid-composer[data-state="generating"] {
-    --lc-halo: 58%;
-    border-color: color-mix(in srgb, var(--color-brand) 34%, transparent);
+    --lc-halo: 46%;
+    --lc-border-w: 1.5px;
+    --lc-ring-base: color-mix(in srgb, var(--color-brand) 20%, transparent);
+    border-color: color-mix(in srgb, var(--color-brand) 28%, transparent);
   }
 
-  /* 边缘流光：1px conic-gradient 描边，缓慢旋转 */
+  /* 边缘流光：conic-gradient 旋转光段 + 一层整圈底光，共同构成描边 */
   .liquid-composer::before {
     content: "";
     position: absolute;
     inset: 0;
     z-index: 4;
     border-radius: inherit;
-    padding: 1px;
+    padding: var(--lc-border-w);
     pointer-events: none;
-    background: conic-gradient(
-      from var(--lc-angle),
-      transparent 0deg,
-      color-mix(in srgb, var(--color-brand) 78%, transparent) 62deg,
-      color-mix(in srgb, var(--color-brand-2) 70%, transparent) 118deg,
-      transparent 190deg,
-      transparent 360deg
-    );
+    background:
+      conic-gradient(
+        from var(--lc-angle),
+        transparent 0deg,
+        color-mix(in srgb, var(--color-brand) 78%, transparent) 62deg,
+        color-mix(in srgb, var(--color-brand-2) 70%, transparent) 118deg,
+        transparent 190deg,
+        transparent 360deg
+      ),
+      linear-gradient(var(--lc-ring-base), var(--lc-ring-base));
     -webkit-mask:
       linear-gradient(#000 0 0) content-box,
       linear-gradient(#000 0 0);
@@ -81,7 +94,10 @@
     mask-composite: exclude;
     opacity: 0.5;
     animation: lc-border-spin 11s linear infinite;
-    transition: opacity 420ms var(--ease-standard);
+    /* 描边宽度变化要跟透明度同节奏淡入淡出，否则加粗那一下会「跳」 */
+    transition:
+      opacity 420ms var(--ease-standard),
+      padding 420ms var(--ease-standard);
   }
 
   .liquid-composer[data-state="focus"]::before {

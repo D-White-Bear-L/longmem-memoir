@@ -25,11 +25,11 @@ const STATE_COPY: Record<ComposerState, { name: string; description: string }> =
   },
   thinking: {
     name: "Thinking",
-    description: "粒子向缓慢移动的中心聚集并循环，边缘流光加快，表达 AI 正在回忆。",
+    description: "动效最强档：粒子向移动中心聚集旋转并拖出弧形光尾，边缘流光与内部光晕加速，表达 AI 正在回忆。",
   },
   generating: {
     name: "Generating",
-    description: "粒子整体向上流动并拖出光尾，流光最活跃，表达回答正在生成。",
+    description: "粒子整体向上流动、光尾收细，光效回到中档，让注意力落回正在生成的正文。",
   },
 };
 
