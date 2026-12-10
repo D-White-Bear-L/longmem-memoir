@@ -40,7 +40,7 @@ const TabsContent = forwardRef<
 >(({ className, ...props }, ref) => (
   <TabsPrimitive.Content
     ref={ref}
-    className={cn("mt-2 focus-visible:outline-none", className)}
+    className={cn("mt-2 focus-visible:outline-none data-[state=active]:animate-fade-in", className)}
     {...props}
   />
 ));

@@ -1,0 +1,107 @@
+/* ============================================================
+   Animations — 轻量动效与可访问性
+   ============================================================ */
+
+@keyframes lab-gradient-pan {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.lab-gradient-animated {
+  background-size: 220% 220%;
+  animation: lab-gradient-pan 7s var(--ease-standard) infinite;
+}
+
+/* Gradient Light（Particles 实验）：低饱和光带缓慢漂移 */
+@keyframes lab-light-drift {
+  from {
+    transform: translateX(-7%);
+  }
+  to {
+    transform: translateX(7%);
+  }
+}
+
+@keyframes lab-float-soft {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.lab-float-soft {
+  animation: lab-float-soft 6s var(--ease-standard) infinite;
+}
+
+@keyframes lab-shimmer-sweep {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.lab-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.lab-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--color-foreground) 7%, transparent),
+    transparent
+  );
+  animation: lab-shimmer-sweep 1.8s var(--ease-standard) infinite;
+}
+
+@keyframes lab-pulse-dot {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.lab-pulse-dot {
+  animation: lab-pulse-dot 1.2s var(--ease-standard) infinite;
+}
+
+/* 实验室内部的动效开关：只影响预览区域 */
+.lab-motion-off *,
+.lab-reduced-motion * {
+  animation-play-state: paused !important;
+  transition-duration: 0.001ms !important;
+}
+
+.lab-motion-off .lab-shimmer::after,
+.lab-reduced-motion .lab-shimmer::after {
+  display: none;
+}
+
+/* 系统级 reduced motion 偏好 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

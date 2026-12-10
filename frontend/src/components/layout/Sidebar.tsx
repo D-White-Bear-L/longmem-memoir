@@ -1,6 +1,7 @@
 import {
   Brain,
   Camera,
+  FlaskConical,
   PanelLeftClose,
   PanelLeftOpen,
   Plus,
@@ -18,6 +19,7 @@ const nav = [
   { to: "/analyze", label: "视频分析", hint: "提取事件与记忆", icon: ScanEye },
   { to: "/memory", label: "记忆检索", hint: "对话找回过去", icon: Brain },
   { to: "/live", label: "实时感知", hint: "边看边记", icon: Camera },
+  { to: "/design-lab", label: "视觉实验室", hint: "DesignLab", icon: FlaskConical },
 ];
 
 export interface SidebarProps {
