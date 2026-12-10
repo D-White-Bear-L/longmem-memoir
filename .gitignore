@@ -45,3 +45,7 @@ Thumbs.db
 # ---- 日志 ----
 *.log
 npm-debug.log*
+
+# ---- 个人任务说明（仅本地保留，不公开）----
+tasks/
+README.private.md
