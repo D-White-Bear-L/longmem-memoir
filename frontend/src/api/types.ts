@@ -3,9 +3,11 @@
  * 正式后端就绪后在这里扩展，不在页面里改。
  */
 
+export type JobStatus = "pending" | "running" | "done" | "failed" | "cancelled";
+
 export interface JobBrief {
   id: string;
-  status: "pending" | "running" | "done" | "failed" | "cancelled";
+  status: JobStatus;
   filename?: string;
   created_at?: string;
   retry_count?: number;

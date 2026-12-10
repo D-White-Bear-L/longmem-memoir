@@ -10,11 +10,18 @@ interface PageHeaderProps {
 
 export function PageHeader({ title, description, actions, className }: PageHeaderProps) {
   return (
-    <header className={cn("flex flex-wrap items-start justify-between gap-4", className)}>
+    <header
+      className={cn(
+        "flex flex-wrap items-end justify-between gap-x-6 gap-y-4",
+        className,
+      )}
+    >
       <div className="min-w-0">
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+        <h1 className="text-3xl font-semibold leading-[1.15] tracking-[var(--tracking-tight)] sm:text-display">
+          {title}
+        </h1>
         {description && (
-          <p className="mt-1 max-w-2xl text-sm text-[var(--color-muted-foreground)]">
+          <p className="mt-2.5 max-w-xl text-body leading-7 text-[var(--color-muted-foreground)]">
             {description}
           </p>
         )}
